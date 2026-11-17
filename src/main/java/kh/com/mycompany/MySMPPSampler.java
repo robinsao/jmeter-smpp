@@ -21,6 +21,8 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
     private static final String PARAM_SMPP_SYSTEM_ID = "smppBindSystemId";
     private static final String PARAM_SMPP_PASSWORD = "smppBindPassword";
     private static final String PARAM_SMPP_ENABLE_DLR = "smppEnableDLR";
+    private static final String PARAM_SMPP_SRC_ADDR = "smppSourceAddr";
+    private static final String PARAM_SMPP_DEST_ADDR = "smppDestAddr";
 
     private Logger logger;
     private SMPPService smppService;
@@ -56,6 +58,8 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
         defaultParameters.addArgument(PARAM_SMPP_SYSTEM_ID, "test");
         defaultParameters.addArgument(PARAM_SMPP_PASSWORD, "test");
         defaultParameters.addArgument(PARAM_SMPP_ENABLE_DLR, "true");
+        defaultParameters.addArgument(PARAM_SMPP_SRC_ADDR, "cellcard");
+        defaultParameters.addArgument(PARAM_SMPP_DEST_ADDR, "85585663377");
 
         return defaultParameters;
     }
@@ -75,7 +79,9 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
 
         boolean success = false;
         try {
-            this.smppService.sendSubmitSM(logger, "testingSource", "85585663377", enableDlr);
+            String srcAddr = ctxt.getParameter(PARAM_SMPP_SRC_ADDR);
+            String destAddr = ctxt.getParameter(PARAM_SMPP_DEST_ADDR);
+            this.smppService.sendSubmitSM(logger, srcAddr, destAddr, enableDlr);
             success = true;
         } catch (PDUException e) {
             // Invalid PDU parameter

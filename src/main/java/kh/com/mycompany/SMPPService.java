@@ -34,8 +34,9 @@ public class SMPPService {
         this.log = log;
     }
 
-    public String bind(String host, int port, String systemId, String password, boolean logReceivedDLR) throws IOException {
+    public String bind(String host, int port, String systemId, String password, boolean logReceivedDLR, int sessionTimeoutMilliseconds) throws IOException {
         try {
+            this.session.setTransactionTimer(sessionTimeoutMilliseconds);
             String sys_id = session.connectAndBind(host, port, new BindParameter(BindType.BIND_TRX, systemId, password, "cp",
                     TypeOfNumber.UNKNOWN, NumberingPlanIndicator.UNKNOWN, null));
             if (logReceivedDLR)

@@ -24,6 +24,7 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
     private static final String PARAM_SMPP_LOG_RECEIVED_DLR = "smppLogReceivedDLR";
     private static final String PARAM_SMPP_SRC_ADDR = "smppSourceAddr";
     private static final String PARAM_SMPP_DEST_ADDR = "smppDestAddr";
+    private static final String PARAM_SMPP_CMD_TIMEOUT_MILLISECONDS = "cmdTimeoutMS";
 
     private Logger logger;
     private SMPPService smppService;
@@ -38,7 +39,8 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
                     context.getIntParameter(PARAM_SMPP_PORT),
                     context.getParameter(PARAM_SMPP_SYSTEM_ID),
                     context.getParameter(PARAM_SMPP_PASSWORD),
-                    Boolean.parseBoolean(context.getParameter(PARAM_SMPP_LOG_RECEIVED_DLR)));
+                    Boolean.parseBoolean(context.getParameter(PARAM_SMPP_LOG_RECEIVED_DLR)),
+                    context.getIntParameter(PARAM_SMPP_CMD_TIMEOUT_MILLISECONDS));
         } catch (IOException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
@@ -63,6 +65,7 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
         defaultParameters.addArgument(PARAM_SMPP_LOG_RECEIVED_DLR, "true");
         defaultParameters.addArgument(PARAM_SMPP_SRC_ADDR, "cellcard");
         defaultParameters.addArgument(PARAM_SMPP_DEST_ADDR, "85585663377");
+        defaultParameters.addArgument(PARAM_SMPP_CMD_TIMEOUT_MILLISECONDS, "10_000");
 
         return defaultParameters;
     }

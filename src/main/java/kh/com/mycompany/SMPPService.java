@@ -27,21 +27,26 @@ import org.slf4j.Logger;
 public class SMPPService {
     private static final TimeFormatter TIME_FORMATTER = new AbsoluteTimeFormatter();
     private SMPPSession session;
+    private Logger log;
 
-    public SMPPService() {
+    public SMPPService(Logger log) {
         this.session = new SMPPSession();
+        this.log = log;
     }
 
-    public String bind(String host, int port, String systemId, String password) throws IOException {
+    public String bind(String host, int port, String systemId, String password, boolean logReceivedDLR) throws IOException {
         try {
-            return session.connectAndBind(host, port, new BindParameter(BindType.BIND_TRX, systemId, password, "cp",
+            String sys_id = session.connectAndBind(host, port, new BindParameter(BindType.BIND_TRX, systemId, password, "cp",
                     TypeOfNumber.UNKNOWN, NumberingPlanIndicator.UNKNOWN, null));
+            if (logReceivedDLR)
+                session.setMessageReceiverListener(new CustomMessageReceiverHandler(log));
+            return sys_id;
         } catch (IOException e) {
             throw e;
         }
     }
 
-    public void sendSubmitSM(Logger log, String srcAddr, String destAddr, boolean enableDlr)
+    public void sendSubmitSM(String srcAddr, String destAddr, boolean enableDlr)
             throws IllegalArgumentException, PDUException,
             ResponseTimeoutException, InvalidResponseException, NegativeResponseException, IOException {
         SMSCDeliveryReceipt dlr = SMSCDeliveryReceipt.DEFAULT;

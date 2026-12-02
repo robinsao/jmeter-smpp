@@ -20,7 +20,8 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
     private static final String PARAM_SMPP_PORT = "smppPort";
     private static final String PARAM_SMPP_SYSTEM_ID = "smppBindSystemId";
     private static final String PARAM_SMPP_PASSWORD = "smppBindPassword";
-    private static final String PARAM_SMPP_ENABLE_DLR = "smppEnableDLR";
+    private static final String PARAM_SMPP_REQ_DLR = "smppReqDLR";
+    private static final String PARAM_SMPP_LOG_RECEIVED_DLR = "smppLogReceivedDLR";
     private static final String PARAM_SMPP_SRC_ADDR = "smppSourceAddr";
     private static final String PARAM_SMPP_DEST_ADDR = "smppDestAddr";
 
@@ -29,14 +30,15 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
 
     @Override
     public void setupTest(JavaSamplerContext context) {
-        this.logger = LoggerFactory.getLogger(MySMPPSampler.class);
-        this.smppService = new SMPPService();
+        this.logger = LoggerFactory.getLogger("MyLogger");
+        this.smppService = new SMPPService(this.logger);
 
         try {
             this.smppService.bind(context.getParameter(PARAM_SMPP_HOST),
                     context.getIntParameter(PARAM_SMPP_PORT),
                     context.getParameter(PARAM_SMPP_SYSTEM_ID),
-                    context.getParameter(PARAM_SMPP_PASSWORD));
+                    context.getParameter(PARAM_SMPP_PASSWORD),
+                    Boolean.parseBoolean(context.getParameter(PARAM_SMPP_LOG_RECEIVED_DLR)));
         } catch (IOException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
@@ -57,7 +59,8 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
         defaultParameters.addArgument(PARAM_SMPP_PORT, "2775");
         defaultParameters.addArgument(PARAM_SMPP_SYSTEM_ID, "test");
         defaultParameters.addArgument(PARAM_SMPP_PASSWORD, "test");
-        defaultParameters.addArgument(PARAM_SMPP_ENABLE_DLR, "true");
+        defaultParameters.addArgument(PARAM_SMPP_REQ_DLR, "true");
+        defaultParameters.addArgument(PARAM_SMPP_LOG_RECEIVED_DLR, "true");
         defaultParameters.addArgument(PARAM_SMPP_SRC_ADDR, "cellcard");
         defaultParameters.addArgument(PARAM_SMPP_DEST_ADDR, "85585663377");
 
@@ -72,16 +75,13 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
 
         SampleResult sampleResult = new SampleResult();
         sampleResult.sampleStart();
-        boolean enableDlr = true;
-        if (ctxt.getParameter(PARAM_SMPP_ENABLE_DLR, "true") == "false") {
-            enableDlr = false;
-        }
+        boolean enableDlr = Boolean.parseBoolean(ctxt.getParameter(PARAM_SMPP_REQ_DLR, "true"));
 
         boolean success = false;
         try {
             String srcAddr = ctxt.getParameter(PARAM_SMPP_SRC_ADDR);
             String destAddr = ctxt.getParameter(PARAM_SMPP_DEST_ADDR);
-            this.smppService.sendSubmitSM(logger, srcAddr, destAddr, enableDlr);
+            this.smppService.sendSubmitSM(srcAddr, destAddr, enableDlr);
             success = true;
         } catch (PDUException e) {
             // Invalid PDU parameter

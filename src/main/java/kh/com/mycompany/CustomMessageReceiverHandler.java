@@ -19,15 +19,28 @@ import java.nio.charset.StandardCharsets;
 
 public class CustomMessageReceiverHandler implements MessageReceiverListener {
 
-    private Logger log;
+    private final Logger log;
+    private final boolean logReceivedDLR;
 
     public CustomMessageReceiverHandler(Logger log) {
+        this(log, true);
+    }
+
+    public CustomMessageReceiverHandler(Logger log, boolean logReceivedDLR) {
         this.log = log;
-    }    
+        this.logReceivedDLR = logReceivedDLR;
+    }
 
     @Override
     public void onAcceptDeliverSm(DeliverSm deliverSm)
             throws ProcessRequestException {
+
+        log.info("Received deliver_sm from {} to {}",
+                deliverSm.getSourceAddr(), deliverSm.getDestAddress());
+
+        if (handleDeliveryReceiptTlvs(deliverSm)) {
+            return;
+        }
 
         if (MessageType.SMSC_DEL_RECEIPT.containedIn(deliverSm.getEsmClass())) {
             try {
@@ -43,6 +56,25 @@ public class CustomMessageReceiverHandler implements MessageReceiverListener {
             // Handle MO message
             handleIncomingMessage(deliverSm);
         }
+    }
+
+    private boolean handleDeliveryReceiptTlvs(DeliverSm deliverSm) {
+        String messageId = null;
+        String messageState = null;
+
+        for (OptionalParameter param : deliverSm.getOptionalParameters()) {
+            if (param instanceof OptionalParameter.Receipted_message_id) {
+                messageId = ((OptionalParameter.Receipted_message_id) param).getValueAsString();
+            } else if (param instanceof OptionalParameter.Message_state) {
+                messageState = param.toString();
+            }
+        }
+
+        if (messageId != null || messageState != null) {
+            handleDeliveryReceipt(messageId, "state=" + messageState);
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -94,8 +126,9 @@ public class CustomMessageReceiverHandler implements MessageReceiverListener {
             return;
         }
 
-        log.info("Received DLR: messageId={}, details={}",
-                messageId, details);
+        if (logReceivedDLR) {
+            log.info("Received DLR: messageId={}, details={}", messageId, details);
+        }
     }
 
     private void handleIncomingMessage(DeliverSm deliverSm) {

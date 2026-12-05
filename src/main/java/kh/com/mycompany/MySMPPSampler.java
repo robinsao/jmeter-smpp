@@ -22,6 +22,8 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
     private static final String PARAM_SMPP_PASSWORD = "smppBindPassword";
     private static final String PARAM_SMPP_REQ_DLR = "smppReqDLR";
     private static final String PARAM_SMPP_LOG_RECEIVED_DLR = "smppLogReceivedDLR";
+    private static final String PARAM_SMPP_MESSAGE_CONTENT = "smppMessageContent";
+    private static final String PARAM_SMPP_DATA_CODING_SCHEME = "smppDataCodingScheme";
     private static final String PARAM_SMPP_SRC_ADDR = "smppSourceAddr";
     private static final String PARAM_SMPP_DEST_ADDR = "smppDestAddr";
     private static final String PARAM_SMPP_CMD_TIMEOUT_MILLISECONDS = "cmdTimeoutMS";
@@ -39,7 +41,7 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
                     context.getIntParameter(PARAM_SMPP_PORT),
                     context.getParameter(PARAM_SMPP_SYSTEM_ID),
                     context.getParameter(PARAM_SMPP_PASSWORD),
-                    Boolean.parseBoolean(context.getParameter(PARAM_SMPP_LOG_RECEIVED_DLR)),
+                    Boolean.parseBoolean(context.getParameter(PARAM_SMPP_LOG_RECEIVED_DLR, "true")),
                     context.getIntParameter(PARAM_SMPP_CMD_TIMEOUT_MILLISECONDS));
         } catch (IOException e) {
             // TODO Auto-generated catch block
@@ -63,9 +65,11 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
         defaultParameters.addArgument(PARAM_SMPP_PASSWORD, "test");
         defaultParameters.addArgument(PARAM_SMPP_REQ_DLR, "true");
         defaultParameters.addArgument(PARAM_SMPP_LOG_RECEIVED_DLR, "true");
+        defaultParameters.addArgument(PARAM_SMPP_MESSAGE_CONTENT, "jSMPP simplify SMPP on Java platform");
+        defaultParameters.addArgument(PARAM_SMPP_DATA_CODING_SCHEME, "0");
         defaultParameters.addArgument(PARAM_SMPP_SRC_ADDR, "cellcard");
         defaultParameters.addArgument(PARAM_SMPP_DEST_ADDR, "85585663377");
-        defaultParameters.addArgument(PARAM_SMPP_CMD_TIMEOUT_MILLISECONDS, "10_000");
+        defaultParameters.addArgument(PARAM_SMPP_CMD_TIMEOUT_MILLISECONDS, "10000");
 
         return defaultParameters;
     }
@@ -84,7 +88,9 @@ public class MySMPPSampler extends AbstractJavaSamplerClient implements Serializ
         try {
             String srcAddr = ctxt.getParameter(PARAM_SMPP_SRC_ADDR);
             String destAddr = ctxt.getParameter(PARAM_SMPP_DEST_ADDR);
-            this.smppService.sendSubmitSM(srcAddr, destAddr, enableDlr);
+            String content = ctxt.getParameter(PARAM_SMPP_MESSAGE_CONTENT);
+            int dataCodingScheme = ctxt.getIntParameter(PARAM_SMPP_DATA_CODING_SCHEME, 0);
+            this.smppService.sendSubmitSM(srcAddr, destAddr, enableDlr, content, dataCodingScheme);
             success = true;
         } catch (PDUException e) {
             // Invalid PDU parameter

@@ -20,3 +20,11 @@ cp ~/.m2/repository/org/jsmpp/jsmpp/3.0.2/jsmpp-3.0.2.jar $YOUR_JMETER_DIR/lib/e
 Then, launch JMeter, add a `Java Request` sampler, and for the path field, type `kh.com.mycompany.MySMPPSampler`
 
 Configure the parameters properly, and then you should be able to run it!
+
+```
+SMPP_PASSWORD='demo' mvn \
+  -Dexec.mainClass=kh.com.mycompany.SMPPServiceManualClient \
+  -Dexec.classpathScope=test \
+  -Dexec.args='127.0.0.1 2775 your-system-id PassApp 85585663377 8 3 10 100 90 "Hello World promotion  €$£"' \
+  org.codehaus.mojo:exec-maven-plugin:3.3.0:java
+```
